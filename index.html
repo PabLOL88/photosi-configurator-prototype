@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Simulatore Fotolibri - cURL Generator (Multi-Platform)</title>
+    <style>
+        /* --- 1. VARIABILI & RESET --- */
+        :root {
+            --primary: #2c3e50;
+            --accent: #007B87; /* Theme Water */
+            --bg: #f4f7f6;
+            --text: #333;
+            --code-bg: #2d3436;
+            --url-box: #e0f7fa;
+            --delta-pos: #e74c3c;
+            --delta-neg: #27ae60;
+            --bridge: #b2dfdb;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* --- 2. LAYOUT: SIDEBAR & MAIN --- */
+        .sidebar {
+            width: 38%;
+            padding: 30px;
+            overflow-y: auto;
+            background: white;
+            border-right: 2px solid #e0e0e0;
+        }
+
+        .sidebar h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar h3 {
+            font-size: 1rem;
+            margin-top: 20px;
+            color: var(--accent);
+        }
+
+        .sidebar p,
+        .sidebar li {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        /* --- 3. UI COMPONENTS: STEPS & FORMS --- */
+        .step-section {
+            border-left: 4px solid #ddd;
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .step-section.active {
+            border-left-color: var(--accent);
+        }
+
+        .step-title {
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .bridge-container {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0;
+            justify-content: space-between;
+        }
+
+        .bridge-box {
+            background: #e0f2f1;
+            border: 2px dashed #007B87;
+            color: #004d40;
+            padding: 12px 8px;
+            border-radius: 8px;
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 50px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            background-color: #fff;
+            font-weight: 500;
+        }
+
+        select:focus {
+            outline: 2px solid var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* --- 4. SLIDERS & ACTIONS --- */
+        .slider-container {
+            grid-column: span 2;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type=range] {
+            flex: 1;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        .page-count {
+            font-weight: bold;
+            color: var(--accent);
+            font-size: 1.1rem;
+            min-width: 80px;
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .price-display {
+            flex: 1;
+            background: #e0f2f1;
+            border: 2px solid var(--accent);
+            border-radius: 6px;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .price-display span:last-child {
+            font-size: 1.4rem;
+        }
+
+        pre {
+            background: var(--code-bg);
+            color: #fab1a0;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            border: 1px solid #1e272e;
+            line-height: 1.4;
+            margin-top: 0;
+        }
+
+        .curl-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn-curl {
+            background: #2d3436; /* Dark terminal style */
+            color: #fab1a0;
+            border: 1px solid #fab1a0;
+            padding: 15px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95rem;
+            flex: 1;
+            font-family: monospace;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-curl:hover {
+            background: #fab1a0;
+            color: #2d3436;
+            transform: translateY(-2px);
+        }
+
+        .btn-curl.android { border-color: #a5d6a7; color: #a5d6a7; }
+        .btn-curl.android:hover { background: #a5d6a7; color: #2d3436; }
+
+        .btn-curl.ios { border-color: #90caf9; color: #90caf9; }
+        .btn-curl.ios:hover { background: #90caf9; color: #2d3436; }
+
+        /* --- 5. API & URL UTILITIES --- */
+        .url-card {
+            background: var(--url-box);
+            border: 1px solid #b2dfdb;
+            padding: 15px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-family: monospace;
+            color: #006064;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .url-card:hover {
+            background: #b2ebf2;
+        }
+
+        .url-label {
+            font-weight: bold;
+            color: #5f6368;
+            font-size: 0.75rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        /* --- 6. TOAST NOTIFICATION --- */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: var(--accent);
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 1000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+
+        /* --- 7. DESIGN MAPPA LOGICA (HIGH CONTRAST) --- */
+        .logic-map {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #f0f2f5;
+            padding: 20px;
+            border-radius: 16px;
+        }
+
+        .wf-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+        .wf-card[open] {
+            border: 2px solid var(--accent);
+        }
+
+        .wf-summary {
+            list-style: none;
+            padding: 18px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--primary);
+            border-left: 8px solid var(--accent);
+        }
+
+        .wf-summary:hover {
+            background: #f8fdfe;
+        }
+
+        .cover-box {
+            margin: 10px 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            border-left: 4px solid var(--bridge);
+        }
+
+        .cover-title {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: block;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        /* Griglia Binding */
+        .binding-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .binding-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            transition: transform 0.2s;
+        }
+
+        .binding-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .binding-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .binding-name {
+            font-weight: 800;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        /* Liste Formati */
+        .list-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            align-items: flex-start;
+        }
+
+        .label-pill {
+            font-weight: bold;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            min-width: 65px;
+            text-align: center;
+            color: white;
+        }
+
+        .pill-ok {
+            background: #27ae60;
+        }
+
+        .pill-no {
+            background: #e74c3c;
+        }
+        
+        .pill-attention {
+            background: #f6ad55;
+        }
+
+        .format-text {
+            color: #444;
+            flex: 1;
+        }
+
+        .format-red {
+            color: #e74c3c;
+            font-weight: 600;
+            text-decoration: line-through;
+        }
+
+        /* Messaggi di Errore / Esclusione */
+        .alert-box {
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        details.wf-card summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.wf-card[open] summary {
+            border-bottom: 1px solid #eee;
+            margin-bottom: 10px;
+        }
+
+        .wf-card:focus-within {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .wf-summary::after {
+            content: '＋';
+            font-size: 1.2rem;
+            color: var(--bridge);
+            transition: transform 0.3s;
+        }
+
+        details[open] .wf-summary::after {
+            content: '－';
+            color: var(--accent);
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h1>Legami opzioni Fotolibro</h1>
+
+        <h3>A. Orientation & Format</h3>
+        <p>Il formato è strettamente dipendente dall'orientamento scelto.</p>
+        <p>
+            <strong>Lookup orientation:</strong> <code>horizontal</code>, <code>square</code>, <code>vertical</code><br>
+            <strong>Lookup format:</strong><br>
+            • Se <strong>square</strong>: 20x20, 30x30<br>
+            • Se <strong>horizontal</strong>: 20x15, 27x20, 32x24<br>
+            • Se <strong>vertical</strong>: 15x22, 20x30
+        </p>
+
+        <h3>B. Style & Filtri</h3>
+        <p>Gli stili disponibili sono pilotati dalla Macro-categoria selezionata.</p>
+        <ul>
+            <li><strong>Illustrati/Fotografici:</strong> Box per ricerca, filtri per continenti, festività (es. Festa del Papà), altro.</li>
+            <li><strong>Rivestiti:</strong> Filtri basati sui materiali (tessuto, pelle) + colore e grafiche.</li>
+        </ul>
+
+        <h3>C. Cover & BindingType</h3>
+        <p>La rilegatura è determinata dalla tipologia di copertina.</p>
+        <p>
+            <strong>Lookup cover:</strong> <code>hard</code>, <code>soft</code><br>
+            <strong>Lookup bindingType:</strong><br>
+            • Se <strong>cover = hard</strong>: flex, brossura<br>
+            • Se <strong>cover = soft</strong>: brossura (valore unico/obbligatorio)
+        </p>
+
+        <h3>D. PagePaper & Packaging</h3>
+        <p>
+            <strong>Lookup pagePaper:</strong><br>
+            • Se <strong>bindingType = flex</strong>: photographic_opaque_fuji, photographic_glossy_fuji<br>
+            • Se <strong>bindingType = brossura</strong>: typographic_glossy_bright, typographic_glossy_coated
+        </p>
+        <p><strong>Lookup packaging:</strong> <code>no</code>, <code>giftbox</code></p>
+
+        <h2>4. Logica di Validazione (ulteriori regole)</h2>
+        <ul>
+            <li><strong>Cascata di Reset:</strong> Se l'utente modifica una lookup "padre", l'app deve validare le lookup "figlie". Se il valore non è più disponibile, selezionare il primo di default.</li>
+            <li><strong>Stato Finale:</strong> Configurazione valida solo quando tutte le lookup hanno un valore selezionato.</li>
+            <li><strong>Defaulting:</strong> Tutte le opzioni devono avere un default. Inizializzazione consigliata: <code>hard > 27x20 > flex > photographic_opaque_fuji > no</code>.</li>
+        </ul>
+    </div>
+
+    <div class="main">
+
+        <div class="card">
+            <h2>Mappa interattiva combinazioni disponibili</h2>
+            <div class="logic-map">
+
+                <details class="wf-card">
+                    <summary class="wf-summary">
+                        <span>📘 WORKFLOW: RIVESTITI</span>
+                        <span class="status-tag tag-ok">PREMIUM</span>
+                    </summary>
+
+                    <div class="cover-box">
+                        <span class="cover-title">Cover: HARD</span>
+                        <div class="binding-grid">
+                            <div class="binding-card">
+                                <div class="binding-header">
+                                    <span class="binding-name">FLEX (LAYFLAT)</span>
+                                </div>
+                                <div class="list-row">
+                                    <span class="label-pill pill-ok">INCLUSI</span>
+                                    <span class="format-text">20x20, 20x30, 27x20, 30x30, 32x24</span>
+                                </div>
+                                <div class="list-row">
+                                    <span class="label-pill pill-no">ESCLUSI</span>
+                                    <span class="format-text format-red">15x22, 20x15</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert-box">⚠️ BROSSURA non disponibile per questo workflow.</div>
+                        <div class="alert-box">⚠️ SOFT COVER non disponibile per questo workflow.</div>
+                    </div>
+                </details>
+
+                <details class="wf-card">
+                    <summary class="wf-summary">
+                        <span>📸 WORKFLOW: FOTOGRAFICI</span>
+                        <span class="status-tag tag-ok">STANDARD</span>
+                    </summary>
+
+                    <div class="cover-box">
+                        <span class="cover-title">Cover: HARD</span>
+                        <div class="binding-grid">
+                            <div class="binding-card">
+                                <div class="binding-header"><span class="binding-name">FLEX (LAYFLAT)</span></div>
+                                <div class="list-row"><span class="label-pill pill-ok">INCLUSI</span><span class="format-text">TUTTI I FORMATI DISPONIBILI</span></div>
+                            </div>
+                            <div class="binding-card">
+                                <div class="binding-header"><span class="binding-name">BROSSURA</span></div>
+                                <div class="list-row"><span class="label-pill pill-ok">INCLUSI</span><span class="format-text">TUTTI I FORMATI DISPONIBILI</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cover-box" style="border-left-color: #f6ad55;">
+                        <span class="cover-title">Cover: SOFT</span>
+                        <div class="binding-grid">
+                            <div class="binding-card">
+                                <div class="binding-header"><span class="binding-name">BROSSURA</span></div>
+                                <div class="list-row"><span class="label-pill pill-ok">INCLUSI</span><span class="format-text">15x22, 20x15, 20x20, 20x30</span></div>
+                                <div class="list-row"><span class="label-pill pill-no">ESCLUSI</span><span class="format-text format-red">27x20, 30x30, 32x24</span></div>
+                            </div>
+                        </div>
+                        <div class="alert-box">⚠️ FLEX (LAYFLAT) non disponibile su SOFT.</div>
+                    </div>
+                </details>
+
+                <details class="wf-card">
+                    <summary class="wf-summary">
+                        <span>🎨 WORKFLOW: ILLUSTRATI</span>
+                        <span class="status-tag tag-ok">NOVITÀ</span>
+                    </summary>
+
+                    <div class="cover-box" style="border-left-color: #f6ad55;">
+                        <span class="cover-title">Cover: HARD</span>
+                        <div class="binding-grid">
+                            <div class="binding-card">
+                                <div class="binding-header"><span class="binding-name">FLEX (LAYFLAT)</span></div>
+                                <div class="list-row"><span class="label-pill pill-ok">INCLUSI</span><span class="format-text">TUTTI I FORMATI</span></div>
+                                <div class="list-row"><span class="label-pill pill-attention">ATTENZIONE</span><span class="format-text">Formati non verticali ancora work in progress</span></div>
+                            </div>
+                            <div class="binding-card">
+                                <div class="binding-header"><span class="binding-name">BROSSURA</span></div>
+                                <div class="list-row"><span class="label-pill pill-ok">INCLUSI</span><span class="format-text">TUTTI I FORMATI</span></div>
+                                <div class="list-row"><span class="label-pill pill-attention">ATTENZIONE</span><span class="format-text">Formati non verticali ancora work in progress</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cover-box" style="border-left-color: #f6ad55;">
+                        <span class="cover-title">Cover: SOFT</span>
+                        <div class="binding-grid">
+                            <div class="binding-card">
+                                <div class="binding-header"><span class="binding-name">BROSSURA</span></div>
+                                <div class="list-row"><span class="label-pill pill-ok">INCLUSI</span><span class="format-text">15x22, 20x15, 20x20, 20x30</span></div>
+                                <div class="list-row"><span class="label-pill pill-no">ESCLUSI</span><span class="format-text format-red">27x20, 30x30, 32x24</span></div>
+                            </div>
+                        </div>
+                        <div class="alert-box">⚠️ FLEX (LAYFLAT) non disponibile su SOFT.</div>
+                    </div>
+                </details>
+
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Simulatore Configuratore</h2>
+
+            <div class="step-section active">
+                <div class="step-title">Fase 1: Esplorazione e Personalizzazione</div>
+                <div class="grid">
+                    <div class="field-group">
+                        <label>Workflow</label>
+                        <select id="macroGroup" onchange="runConfigurator()">
+                            <option value="illustrati">Fotolibri Illustrati</option>
+                            <option value="fotografici">Fotolibri Fotografici</option>
+                            <option value="rivestiti">Fotolibri Rivestiti</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label>orientation</label>
+                        <select id="orientation" onchange="runConfigurator()">
+                            <option value="HORIZONTAL">HORIZONTAL</option>
+                            <option value="SQUARE">SQUARE</option>
+                            <option value="VERTICAL">VERTICAL</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bridge-container">
+                <div class="bridge-box">🎨 Filtri & Scelta Style</div>
+                <div class="bridge-box">📔 Personalizzazione Copertina</div>
+                <div class="bridge-box">🖼️ Scelta Foto (Image Picker)</div>
+                <div class="bridge-box">📖 Editor Fotolibro</div>
+            </div>
+
+            <div class="step-section active">
+                <div class="step-title">Fase 2: Configurazione Opzioni</div>
+                <div class="grid">
+                    <div class="field-group">
+                        <label>coverType</label>
+                        <select id="coverType" onchange="runConfigurator()"></select>
+                    </div>
+                    <div class="field-group">
+                        <label>bindingType</label>
+                        <select id="bindingType" onchange="runConfigurator()"></select>
+                    </div>
+                    <div class="field-group">
+                        <label>format</label>
+                        <select id="format" onchange="runConfigurator()"></select>
+                    </div>
+                    <div class="field-group">
+                        <label>pagePaper</label>
+                        <select id="pagePaper" onchange="runConfigurator()"></select>
+                    </div>
+                    <div class="field-group">
+                        <label>packaging</label>
+                        <select id="packaging" onchange="runConfigurator()">
+                            <option value="NO">NO</option>
+                            <option value="GIFTBOX">GIFTBOX</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group slider-container">
+                        <label>Numero di Pagine (Min 20 - Max 120)</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="numPages" min="20" max="120" step="2" value="20" oninput="runConfigurator()">
+                            <span class="page-count" id="pageDisplay">20 Pagine</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-actions">
+                <div class="price-display">
+                    <span>Totale:</span>
+                    <span id="priceDisplay">--,-- €</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Generazione endpoint</h2>
+
+            <div class="curl-actions">
+                <button class="btn-curl android" onclick="generateAndCopyCurl('ANDROID')">
+                    🤖 Copia cURL Android
+                </button>
+                <button class="btn-curl ios" onclick="generateAndCopyCurl('IOS')">
+                    🍎 Copia cURL iOS
+                </button>
+            </div>
+
+            <div class="url-label" style="margin-top: 15px;">Product API URL:</div>
+            <div style="display: flex; gap: 10px; align-items: flex-start;">
+                <div class="url-card" id="urlDisplay" onclick="copyUrlOnly()" style="flex: 1;">Loading...</div>
+            </div>
+
+            <div class="url-label" style="margin-top: 15px;">JSON Params:</div>
+            <pre id="jsonOutput">{}</pre>
+        </div>
+    </div>
+
+    <div id="toast">Comando copiato!</div>
+
+    <script>
+        // --- LOOKUP DATA ---
+        const LOOKUP_DATA = {
+            formats: {
+                SQUARE: ["20x20", "30x30"],
+                HORIZONTAL: ["20x15", "27x20", "32x24"],
+                VERTICAL: ["15x22", "20x30"]
+            },
+            papers: {
+                FLEX: [
+                    { id: "PHOTOGRAPHIC_OPAQUE_FUJI", label: "PHOTOGRAPHIC OPAQUE FUJI" },
+                    { id: "PHOTOGRAPHIC_GLOSSY_FUJI", label: "PHOTOGRAPHIC GLOSSY FUJI" }
+                ],
+                BROSSURA: [
+                    { id: "TYPOGRAPHIC_GLOSSY_COATED", label: "TYPOGRAPHIC GLOSSY COATED" },
+                    { id: "TYPOGRAPHIC_GLOSSY_BRIGHT", label: "TYPOGRAPHIC GLOSSY BRIGHT" }
+                ]
+            }
+        };
+
+        // --- DATABASES PREZZI ---
+        const RIVESTITI_DB = {
+            "20x20": { cover: 29.90, opaque: 1.50, glossy: 1.70 },
+            "20x30": { cover: 35.90, opaque: 1.50, glossy: 1.70 },
+            "27x20": { cover: 35.90, opaque: 1.50, glossy: 1.70 },
+            "30x30": { cover: 49.90, opaque: 2.50, glossy: 2.70 },
+            "32x24": { cover: 49.90, opaque: 2.50, glossy: 2.70 }
+        };
+
+        const HARD_FLEX_DB = {
+            "15x22": { base_op: 34.90, extra_op: 1.20, base_gl: 37.90, extra_gl: 1.35 },
+            "20x15": { base_op: 34.90, extra_op: 1.20, base_gl: 37.90, extra_gl: 1.35 },
+            "20x20": { base_op: 44.90, extra_op: 1.50, base_gl: 48.90, extra_gl: 1.70 },
+            "20x30": { base_op: 49.90, extra_op: 1.50, base_gl: 53.90, extra_gl: 1.70 },
+            "27x20": { base_op: 49.90, extra_op: 1.50, base_gl: 53.90, extra_gl: 1.70 },
+            "30x30": { base_op: 79.90, extra_op: 2.50, base_gl: 83.90, extra_gl: 2.70 },
+            "32x24": { base_op: 79.90, extra_op: 2.50, base_gl: 83.90, extra_gl: 2.70 }
+        };
+
+        const HARD_BROSSURA_DB = {
+            "15x22": { base_coated: 24.90, extra_coated: 0.60, base_bright: 29.90, extra_bright: 0.85 },
+            "20x15": { base_coated: 24.90, extra_coated: 0.60, base_bright: 29.90, extra_bright: 0.85 },
+            "20x20": { base_coated: 34.90, extra_coated: 0.85, base_bright: 38.90, extra_bright: 1.05 },
+            "20x30": { base_coated: 37.90, extra_coated: 0.85, base_bright: 41.90, extra_bright: 1.05 },
+            "27x20": { base_coated: 37.90, extra_coated: 0.85, base_bright: 41.90, extra_bright: 1.05 },
+            "30x30": { base_coated: 54.90, extra_coated: 1.40, base_bright: 62.90, extra_bright: 1.80 },
+            "32x24": { base_coated: 54.90, extra_coated: 1.40, base_bright: 62.90, extra_bright: 1.80 }
+        };
+
+        const SOFT_BROSSURA_DB = {
+            "15x22": { base_coated: 16.90, extra_coated: 0.60, base_bright: 21.90, extra_bright: 0.85 },
+            "20x15": { base_coated: 19.90, extra_coated: 0.60, base_bright: 24.90, extra_bright: 0.85 },
+            "20x20": { base_coated: 24.90, extra_coated: 0.85, base_bright: 28.90, extra_bright: 1.05 },
+            "20x30": { base_coated: 27.90, extra_coated: 0.85, base_bright: 31.90, extra_bright: 1.05 }
+        };
+
+        // --- CORE LOGIC: CALCOLO PREZZI ---
+        function calculatePrice(config) {
+            let total = 0;
+            const extraPages = Math.max(0, config.numPages - 20);
+
+            // 1. RIVESTITI
+            if (config.workflow === 'rivestiti' && RIVESTITI_DB[config.format]) {
+                const pricing = RIVESTITI_DB[config.format];
+                const costPerPage = config.pagePaper === 'PHOTOGRAPHIC_GLOSSY_FUJI' ? pricing.glossy : pricing.opaque;
+                total = pricing.cover + (costPerPage * config.numPages);
+            }
+            // 2. HARD + FLEX
+            else if (config.coverType === 'HARD' && config.bindingType === 'FLEX' && HARD_FLEX_DB[config.format]) {
+                const pricing = HARD_FLEX_DB[config.format];
+                const isGlossy = config.pagePaper === 'PHOTOGRAPHIC_GLOSSY_FUJI';
+                total = (isGlossy ? pricing.base_gl : pricing.base_op) + (extraPages * (isGlossy ? pricing.extra_gl : pricing.extra_op));
+            }
+            // 3. HARD + BROSSURA
+            else if (config.coverType === 'HARD' && config.bindingType === 'BROSSURA' && HARD_BROSSURA_DB[config.format]) {
+                const pricing = HARD_BROSSURA_DB[config.format];
+                const isBright = config.pagePaper === 'TYPOGRAPHIC_GLOSSY_BRIGHT';
+                total = (isBright ? pricing.base_bright : pricing.base_coated) + (extraPages * (isBright ? pricing.extra_bright : pricing.extra_coated));
+            }
+            // 4. SOFT + BROSSURA
+            else if (config.coverType === 'SOFT' && config.bindingType === 'BROSSURA' && SOFT_BROSSURA_DB[config.format]) {
+                const pricing = SOFT_BROSSURA_DB[config.format];
+                const isBright = config.pagePaper === 'TYPOGRAPHIC_GLOSSY_BRIGHT';
+                total = (isBright ? pricing.base_bright : pricing.base_coated) + (extraPages * (isBright ? pricing.extra_bright : pricing.extra_coated));
+            }
+
+            if (total === 0) return 0; // Config non valida o non prezzata
+            if (config.packaging === 'GIFTBOX') total += 5.90;
+            return total;
+        }
+
+        function formatDelta(amount) {
+            if (Math.abs(amount) < 0.01) return "";
+            const sign = amount > 0 ? "+" : "";
+            return ` (${sign}${amount.toFixed(2)}€)`;
+        }
+
+        // --- MAIN APP LOGIC ---
+		function runConfigurator() {
+            // 1. Read Inputs
+            const macro = document.getElementById('macroGroup').value;
+            const orient = document.getElementById('orientation').value;
+            const numPages = parseInt(document.getElementById('numPages').value);
+
+            const coverSel = document.getElementById('coverType');
+            const bindingSel = document.getElementById('bindingType');
+            const formatSel = document.getElementById('format');
+            const paperSel = document.getElementById('pagePaper');
+            const packSel = document.getElementById('packaging');
+
+            // Snapshot current selection
+            const currentSelection = {
+                cover: coverSel.value,
+                binding: bindingSel.value,
+                format: formatSel.value,
+                paper: paperSel.value,
+                pack: packSel.value
+            };
+
+            // --- STEP 1: SANITIZE LOGIC (Determine Valid Sets) ---
+
+            // Cover Logic
+            let validCovers = ['HARD', 'SOFT'];
+            if (macro === 'rivestiti') validCovers = ['HARD'];
+
+            // Restore or Default Cover
+            // Nota: Non popoliamo l'HTML qui, lo facciamo nello Step 3 per calcolare i prezzi
+            let activeCover = currentSelection.cover;
+            if (!validCovers.includes(activeCover)) activeCover = validCovers[0];
+
+            // Binding Logic
+            let validBindings = ['BROSSURA'];
+            if (macro === 'rivestiti') validBindings = ['FLEX'];
+            else if (activeCover === 'HARD') validBindings = ['FLEX', 'BROSSURA'];
+
+            let activeBinding = currentSelection.binding;
+            if (!validBindings.includes(activeBinding)) activeBinding = validBindings[0];
+
+            // Format Logic
+            let validFormats = [...LOOKUP_DATA.formats[orient]];
+            if (macro === 'rivestiti') validFormats = validFormats.filter(f => f !== "20x15" && f !== "15x22");
+            else if (activeCover === 'SOFT') validFormats = validFormats.filter(f => ["15x22", "20x15", "20x20", "20x30"].includes(f));
+
+            let activeFormat = currentSelection.format;
+            if (!validFormats.includes(activeFormat)) activeFormat = validFormats[0];
+
+            // Paper Logic
+            const validPapers = LOOKUP_DATA.papers[activeBinding];
+            let activePaper = currentSelection.paper;
+            if (!validPapers.find(p => p.id === activePaper)) activePaper = validPapers[0].id;
+
+            const activePack = currentSelection.pack || 'NO';
+
+            // --- STEP 2: CALCULATE BASE PRICE ---
+            const config = {
+                workflow: macro,
+                orientation: orient,
+                coverType: activeCover,
+                bindingType: activeBinding,
+                format: activeFormat,
+                pagePaper: activePaper,
+                packaging: activePack,
+                numPages: numPages
+            };
+            const currentPrice = calculatePrice(config);
+
+            // --- STEP 3: RENDER WITH DELTAS ---
+
+            // A. RENDER COVER (CORREZIONE APPLICATA QUI)
+            coverSel.innerHTML = validCovers.map(c => {
+                // Logica predittiva: Se passo a SOFT, la rilegatura DEVE diventare BROSSURA
+                let impliedBinding = activeBinding;
+                if (c === 'SOFT') impliedBinding = 'BROSSURA';
+                
+                // Se sono su SOFT e torno a HARD, Brossura è valida, ma se fossi su Rivestiti?
+                if (c === 'HARD' && macro === 'rivestiti') impliedBinding = 'FLEX';
+
+                const hypConfig = { ...config, coverType: c, bindingType: impliedBinding };
+                const hypPrice = calculatePrice(hypConfig);
+                
+                // Calcolo Delta
+                const delta = hypPrice - currentPrice;
+                // Mostra delta solo se entrambi i prezzi sono validi (>0) e non è la cover attuale
+                const deltaStr = (currentPrice > 0 && hypPrice > 0 && c !== activeCover) ? formatDelta(delta) : "";
+
+                return `<option value="${c}" ${c === activeCover ? 'selected' : ''}>${c}${deltaStr}</option>`;
+            }).join('');
+
+
+            // B. RENDER BINDING
+            bindingSel.innerHTML = validBindings.map(b => {
+                const defaultPaperForBinding = LOOKUP_DATA.papers[b][0].id;
+                const hypConfig = { ...config, bindingType: b, pagePaper: defaultPaperForBinding };
+                const hypPrice = calculatePrice(hypConfig);
+                const delta = hypPrice - currentPrice;
+                const deltaStr = (currentPrice > 0 && hypPrice > 0 && b !== activeBinding) ? formatDelta(delta) : "";
+
+                return `<option value="${b}" ${b === activeBinding ? 'selected' : ''}>${b}${deltaStr}</option>`;
+            }).join('');
+
+            // C. RENDER FORMATS
+            formatSel.innerHTML = validFormats.map(f => {
+                const hypConfig = { ...config, format: f };
+                const hypPrice = calculatePrice(hypConfig);
+                const delta = hypPrice - currentPrice;
+                const deltaStr = (currentPrice > 0 && hypPrice > 0 && f !== activeFormat) ? formatDelta(delta) : "";
+
+                return `<option value="${f}" ${f === activeFormat ? 'selected' : ''}>${f}${deltaStr}</option>`;
+            }).join('');
+
+            // D. RENDER PAPERS
+            paperSel.innerHTML = validPapers.map(p => {
+                const hypConfig = { ...config, pagePaper: p.id };
+                const hypPrice = calculatePrice(hypConfig);
+                const delta = hypPrice - currentPrice;
+                const deltaStr = (currentPrice > 0 && hypPrice > 0 && p.id !== activePaper) ? formatDelta(delta) : "";
+
+                return `<option value="${p.id}" ${p.id === activePaper ? 'selected' : ''}>${p.label}${deltaStr}</option>`;
+            }).join('');
+
+            // E. RENDER PACKAGING
+            const priceStd = calculatePrice({ ...config, packaging: 'NO' });
+            const priceGift = calculatePrice({ ...config, packaging: 'GIFTBOX' });
+            const showPackDelta = currentPrice > 0 && priceStd > 0;
+
+            packSel.innerHTML = `
+                <option value="NO" ${activePack === 'NO' ? 'selected' : ''}>NO${showPackDelta && activePack !== 'NO' ? formatDelta(priceStd - currentPrice) : ''}</option>
+                <option value="GIFTBOX" ${activePack === 'GIFTBOX' ? 'selected' : ''}>GIFTBOX${showPackDelta && activePack !== 'GIFTBOX' ? formatDelta(priceGift - currentPrice) : ''}</option>
+            `;
+
+            // Update UI Text
+            document.getElementById('pageDisplay').innerText = numPages + " Pagine";
+            document.getElementById('priceDisplay').innerText = currentPrice > 0 ? currentPrice.toFixed(2).replace('.', ',') + " €" : "--,-- €";
+
+            syncOutput(config);
+        }
+
+        // --- OUTPUT UTILITIES ---
+        function syncOutput(config) {
+            if (!config) return;
+
+            // 1. Pulizia oggetto (rimuoviamo solo la logica interna)
+            const apiConfig = { ...config };
+            delete apiConfig.workflow;
+
+            // 2. Iniezione parametri fissi di paginazione (FONDAMENTALE)
+            apiConfig.per_page = "1";
+            apiConfig.page = "1";
+
+            // 3. Aggiorna il box JSON
+            document.getElementById('jsonOutput').innerText = JSON.stringify(apiConfig, null, 4);
+
+            // 4. Costruzione URL con ORDINE FISSO e valori REALI
+            const baseUrl = "https://api.photosi.online/configurators/consumer/photobooks/products";
+
+            const queryString = [
+                `packaging=${apiConfig.packaging}`,
+                `coverType=${apiConfig.coverType}`,
+                `orientation=${apiConfig.orientation}`,
+                `bindingType=${apiConfig.bindingType}`,
+                `format=${apiConfig.format}`,
+                `pagePaper=${apiConfig.pagePaper}`,
+                `numPages=${apiConfig.numPages}`,
+                `per_page=${apiConfig.per_page}`,
+                `page=${apiConfig.page}`
+            ].join('&');
+
+            const finalUrl = `${baseUrl}?${queryString}`;
+
+            // 5. Aggiorna il display visivo dell'URL
+            document.getElementById('urlDisplay').innerText = finalUrl;
+        }
+
+        // --- cURL GENERATOR MULTI-PLATFORM ---
+        function generateAndCopyCurl(platform) {
+            // Prendiamo l'URL che è stato appena generato (inclusi per_page e page)
+            const currentUrl = document.getElementById('urlDisplay').innerText;
+
+            // Selezione User-Agent in base al bottone cliccato
+            let userAgent = "";
+            let platformIcon = "";
+            
+            if(platform === 'ANDROID') {
+                userAgent = "PrintUP/1.0 (Software/PRINTUP_ANDROID; +http://www.printup.net/)";
+                platformIcon = "🤖 Android";
+            } else {
+                // Sostituzione specifica richiesta per iOS
+                userAgent = "PrintUP/1.0 (Software/PRINTUP_IOS; +http://www.printup.net/)";
+                platformIcon = "🍎 iOS";
+            }
+
+            // Costruiamo la stringa cURL con lo User-Agent dinamico
+            const curlCommand = `curl --location '${currentUrl}' \\
+--header 'Host: api.photosi.online' \\
+--header 'GMT: 0' \\
+--header 'Accept-Charset: utf-8' \\
+--header 'Accept-Language: it' \\
+--header 'x-api-key: INSERIRE_API_KEY \\
+--header 'User-Agent: ${userAgent}' \\
+--header 'Connection: keep-alive' \\
+--header 'TimeZone;' \\
+--header 'Pragma: no-cache' \\
+--header 'Cache-Control: no-cache' \\
+--header 'Content-Type: application/x-www-form-urlencoded; charset=utf-8'`;
+
+            // Copia negli appunti
+            navigator.clipboard.writeText(curlCommand).then(() => {
+                showToast(`cURL ${platformIcon} copiato!`);
+            });
+        }
+
+        function copyUrlOnly() {
+            const url = document.getElementById('urlDisplay').innerText;
+            navigator.clipboard.writeText(url).then(() => {
+                showToast("URL copiato! (Solo link)");
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "show";
+            setTimeout(function() {
+                toast.className = toast.className.replace("show", "");
+            }, 2000);
+        }
+
+        window.onload = runConfigurator;
+    </script>
+</body>
+
+</html>
